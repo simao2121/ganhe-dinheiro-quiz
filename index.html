@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quem Quer Ser Rico?</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background: linear-gradient(135deg, #090d26, #141e46); color: #fff; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
+    .container { background: rgba(255, 255, 255, 0.08); backdrop-filter: blur(10px); border: 1px solid rgba(255, 215, 0, 0.3); border-radius: 16px; padding: 25px; width: 100%; max-width: 420px; text-align: center; box-shadow: 0 8px 32px rgba(0,0,0,0.4); }
+    h1 { color: #ffd700; font-size: 1.8rem; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 1px; }
+    p.subtitle { color: #cbd5e1; font-size: 0.95rem; margin-bottom: 20px; }
+    .status-bar { display: flex; justify-content: space-between; background: rgba(0,0,0,0.3); padding: 10px 15px; border-radius: 10px; margin-bottom: 20px; font-weight: bold; font-size: 0.9rem; }
+    .input-group { margin-bottom: 15px; text-align: left; }
+    label { display: block; font-size: 0.85rem; margin-bottom: 5px; color: #e2e8f0; }
+    input { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 1rem; }
+    button { width: 100%; padding: 14px; border: none; border-radius: 8px; background: linear-gradient(90deg, #f59e0b, #d97706); color: #000; font-weight: bold; font-size: 1rem; cursor: pointer; margin-top: 10px; transition: 0.2s; }
+    button:hover { opacity: 0.9; }
+    .btn-secondary { background: transparent; border: 1px solid #ffd700; color: #ffd700; margin-top: 10px; }
+    .hidden { display: none; }
+    .quiz-option { background: #1e293b; color: #fff; border: 1px solid #475569; text-align: left; margin-bottom: 10px; }
+    .quiz-option:hover { background: #334155; border-color: #ffd700; }
+    .timer { font-size: 1.5rem; font-weight: bold; color: #ef4444; margin-bottom: 15px; }
+  </style>
+</head>
+<body>
+
+  <!-- TELA DE LOGIN / REGISTO -->
+  <div id="auth-screen" class="container">
+    <h1>Quem Quer Ser Rico?</h1>
+    <p class="subtitle">Responda em 15 segundos, acumule pontos e ganhe prémios reais.</p>
+    
+    <div class="input-group">
+      <label>Número de Telefone (e-Mola)</label>
+      <input type="tel" id="phone" placeholder="Ex: 86 123 4567">
+    </div>
+    <div class="input-group">
+      <label>Senha</label>
+      <input type="password" id="password" placeholder="Sua senha">
+    </div>
+    
+    <button onclick="entrarDemo()">Entrar / Criar Conta</button>
+  </div>
+
+  <!-- PAINEL DO JOGADOR -->
+  <div id="dashboard-screen" class="container hidden">
+    <h1>Painel do Jogador</h1>
+    <div class="status-bar">
+      <span>❤️ Vidas: <span id="vidas">3</span></span>
+      <span>🪙 Créditos: <span id="creditos">0 MT</span></span>
+    </div>
+    <p class="subtitle">Pronto para o desafio? Cada pergunta tem 15 segundos.</p>
+    <button onclick="iniciarQuiz()">▶ Jogar Agora</button>
+    <button class="btn-secondary" onclick="alert('Em breve: Depósito via e-Mola')">💰 Depositar (e-Mola)</button>
+    <button class="btn-secondary" onclick="alert('Em breve: Pedido de Levantamento')">🏆 Levantar Prémios</button>
+  </div>
+
+  <!-- TELA DO QUIZ -->
+  <div id="quiz-screen" class="container hidden">
+    <div class="status-bar">
+      <span>❤️ Vidas: <span id="quiz-vidas">3</span></span>
+      <span>⏱️ Tempo: <span id="tempo">15</span>s</span>
+    </div>
+    <h2 id="pergunta-texto" style="margin-bottom: 20px; font-size: 1.2rem;">Qual é a capital de Moçambique?</h2>
+    <button class="quiz-option" onclick="responder(false)">A) Beira</button>
+    <button class="quiz-option" onclick="responder(true)">B) Maputo</button>
+    <button class="quiz-option" onclick="responder(false)">C) Nampula</button>
+    <button class="quiz-option" onclick="responder(false)">D) Matola</button>
+  </div>
+
+  <script>
+    let vidas = 3;
+    let tempo = 15;
+    let intervalo;
+
+    function entrarDemo() {
+      const tel = document.getElementById('phone').value;
+      if (!tel) return alert('Por favor, insira o seu número de telefone.');
+      document.getElementById('auth-screen').classList.add('hidden');
+      document.getElementById('dashboard-screen').classList.remove('hidden');
+    }
+
+    function iniciarQuiz() {
+      if (vidas <= 0) return alert('Sem vidas! Compre créditos para continuar.');
+      document.getElementById('dashboard-screen').classList.add('hidden');
+      document.getElementById('quiz-screen').classList.remove('hidden');
+      iniciarTemporizador();
+    }
+
+    function iniciarTemporizador() {
+      tempo = 15;
+      document.getElementById('tempo').innerText = tempo;
+      clearInterval(intervalo);
+      intervalo = setInterval(() => {
+        tempo--;
+        document.getElementById('tempo').innerText = tempo;
+        if (tempo <= 0) {
+          clearInterval(intervalo);
+          alert('Tempo esgotado! Perdeu 1 vida.');
+          perderVida();
+        }
+      }, 1000);
+    }
+
+    function responder(correta) {
+      clearInterval(intervalo);
+      if (correta) {
+        alert('Resposta Certa! +10 Pontos.');
+        voltarPainel();
+      } else {
+        alert('Resposta Errada! Perdeu 1 vida.');
+        perderVida();
+      }
+    }
+
+    function perderVida() {
+      vidas--;
+      document.getElementById('vidas').innerText = vidas;
+      document.getElementById('quiz-vidas').innerText = vidas;
+      voltarPainel();
+    }
+
+    function voltarPainel() {
+      document.getElementById('quiz-screen').classList.add('hidden');
+      document.getElementById('dashboard-screen').classList.remove('hidden');
+    }
+  </script>
+
+</body>
+</html>
